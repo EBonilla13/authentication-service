@@ -1,18 +1,13 @@
 package com.auth.service_authentication.domain.model;
 
-import com.auth.service_authentication.domain.model.validation.Notification;
+import com.auth.service_authentication.domain.exceptions.Notification;
 import com.auth.service_authentication.domain.model.valueObjects.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.Set;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
-@Getter
-@ToString
-@EqualsAndHashCode
+
 public final class UserModel {
 
     private final UUID id;
@@ -20,68 +15,115 @@ public final class UserModel {
     private final String username;
     private final String password;
     private final Boolean isActive;
-    private final Set<RolModel> roles;
 
 
     // Private constructor
-    private UserModel(UUID id, String email, String username, String password, Boolean isActive, Set<RolModel> roles) {
+    private UserModel(UUID id, String email, String username, String password, Boolean isActive) {
         this.id = id;
         this.email = email;
         this.username = username;
         this.password = password;
         this.isActive = isActive;
-        this.roles = roles;
     }
-    private UserModel(UUID id, String email, String username, String password){
-        this(id, email, username, password, true, null);
+
+    private UserModel(UUID id, String email, String username, Boolean isActive){
+        this(id, email, username, null, isActive);
     }
 
     // Restore from database
-    public static UserModel restore(UUID id, String email, String username, String password,
-                                    Boolean isActive, Set<RolModel> roles){
-        return new UserModel(id, email, username, password, isActive, roles);
+    public static UserModel restore(UUID id, String email, String username, Boolean isActive){
+        return new UserModel(id, email, username, isActive);
     }
 
     // Validate each attribute of a new user or an update
-    public static UserModel create(UUID id, String email, String username, String password, Notification notification){
-        UUID validId = IdentifierUUID.validate(id).getId();
-        String validEmail = Email.validate(email, notification).getEmail();
-        String validUsername = Username.validate(username, notification).getUsername();
-        String validPass = Password.validate(password, notification).getValue();
+    public static UserModel create(String email, String username, String password,
+                                   Notification notification){
+
+        UUID validId = IdentifierUUID.validate(null).getId();
+        Optional<Email> validEmail = Email.validate(email, notification);
+        Optional<Username> validUsername = Username.validate(username, notification);
+        Optional<Password> validPass = Password.validate(password, notification);
+        Boolean isActive = true;
 
         if (notification.hasErrors())
             return null;
 
-        return new UserModel(validId, validEmail, validUsername, validPass);
+        return new UserModel(validId, validEmail.get().getEmail(), validUsername.get().getUsername(),
+                validPass.get().getValue(), isActive);
     }
 
     // It only validates the new password before updating it
     public static String validPassword(String value, Notification notification){
-        String valid = Password.validate(value, notification).getValue();
+        Optional<Password> valid = Password.validate(value, notification);
 
-        if (notification.hasErrors())
+        if (valid.isEmpty() && notification.hasErrors())
             return null;
 
-        return valid;
+        return valid.get().getValue();
     }
 
     // It only validates the new username before updating it
     public static String validUsername(String value, Notification notification){
-        String validUsername = Username.validate(value, notification).getUsername();
+        Optional<Username> validUsername = Username.validate(value, notification);
 
-        if (validUsername == null && notification.hasErrors())
+        if (validUsername.isEmpty() && notification.hasErrors())
             return null;
 
-        return validUsername;
+        return validUsername.get().getUsername();
     }
 
     // This method only validates the new email
     public static String validEmail(String value, Notification notification){
-        String validEmail = Email.validate(value, notification).getEmail();
+        Optional<Email> validEmail = Email.validate(value, notification);
 
-        if (validEmail == null && notification.hasErrors())
+        if (validEmail.isEmpty() && notification.hasErrors())
             return null;
 
-        return validEmail;
+        return validEmail.get().getEmail();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public Boolean getActive() {
+        return isActive;
+    }
+
+    @Override
+    public String toString() {
+        return "UserModel{" +
+                "id=" + id +
+                ", email='" + email + '\'' +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", isActive=" + isActive +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (object == null || getClass() != object.getClass()) return false;
+        UserModel userModel = (UserModel) object;
+        return Objects.equals(id, userModel.id) && Objects.equals(email, userModel.email)
+                && Objects.equals(username, userModel.username) && Objects.equals(password, userModel.password)
+                && Objects.equals(isActive, userModel.isActive);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, email, username, password, isActive);
     }
 }

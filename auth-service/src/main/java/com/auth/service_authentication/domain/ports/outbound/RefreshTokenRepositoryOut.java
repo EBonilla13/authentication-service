@@ -1,13 +1,11 @@
 package com.auth.service_authentication.domain.ports.outbound;
 
-import com.auth.service_authentication.domain.model.RefreshTokenModel;
 
-import java.util.Optional;
-import java.util.UUID;
+import com.auth.service_authentication.domain.model.RefreshTokenModel;
 
 public interface RefreshTokenRepositoryOut {
 
-    RefreshTokenModel save(RefreshTokenModel refreshToken);
-    Optional<RefreshTokenModel> findByUserId(UUID userId);
-
+    String save(RefreshTokenModel refreshTokenModel);
+    String refreshToken(String jwt, String simpleToken);
+    void revoke(String jwtToken);
 }

@@ -1,15 +1,10 @@
 package com.auth.service_authentication.domain.model.valueObjects;
 
-import com.auth.service_authentication.domain.model.validation.Notification;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
 
 import java.time.Instant;
+import java.util.Objects;
 
-@Getter
-@ToString
-@EqualsAndHashCode
+
 public final class Expiration {
 
     private final Instant value;
@@ -19,10 +14,30 @@ public final class Expiration {
         this.value = value;
     }
 
-    public static Expiration validate(Instant value){
-        if ( value == null ){
-            return new Expiration(Instant.now().plusMillis(EXPIRES_TIME));
-        }
-        return new Expiration(value);
+    public static Expiration create(){
+        return new Expiration(Instant.now().plusMillis(EXPIRES_TIME));
+    }
+
+    public Instant getValue(){
+        return this.value;
+    }
+
+    @Override
+    public String toString() {
+        return "Expiration{" +
+                "value=" + value +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (object == null || getClass() != object.getClass()) return false;
+        Expiration that = (Expiration) object;
+        return Objects.equals(value, that.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(value);
     }
 }

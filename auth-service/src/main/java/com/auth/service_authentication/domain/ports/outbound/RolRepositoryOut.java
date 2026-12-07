@@ -7,8 +7,7 @@ import java.util.Optional;
 
 public interface RolRepositoryOut {
 
-    RolModel save(RolModel rol);
-    Optional<RolModel> findByName(String name);
-    List<RolModel> roles();
+    RolModel save(RolModel rolModel);
+    void update(Integer id, String name);
 
 }

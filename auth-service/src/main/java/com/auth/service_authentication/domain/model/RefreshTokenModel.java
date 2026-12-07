@@ -1,17 +1,13 @@
 package com.auth.service_authentication.domain.model;
 
-import com.auth.service_authentication.domain.model.validation.Notification;
+import com.auth.service_authentication.domain.exceptions.Notification;
 import com.auth.service_authentication.domain.model.valueObjects.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
 
 import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
-@Getter
-@ToString
-@EqualsAndHashCode
 public final class RefreshTokenModel {
 
     private final UUID id;
@@ -33,21 +29,65 @@ public final class RefreshTokenModel {
         return new RefreshTokenModel(id, userId, tokenHash, expirationDate, isRevoked);
     }
 
-    public static RefreshTokenModel create(UUID id, UUID userId, String token, Instant expirationDate,
-                                           Boolean isRevoked, Notification notification){
-            UUID validId = IdentifierUUID.validate(id).getId();
-            UUID validUserId = ForeignKeyUUID.validate(userId, "User Id", notification).getValue();
-            String validToken = TokenHash.validate(token, "Token", notification).getValue();
-            Instant validExpiration = Expiration.validate(expirationDate).getValue();
-            Boolean validIsRevoked = AttributeBoolean.validate(isRevoked, "Is revoked", notification).getValue();
+    public static RefreshTokenModel create(UUID userId, Notification notification){
+
+            UUID validId = IdentifierUUID.validate(null).getId();
+            Optional<ForeignKeyUUID> validUserId = ForeignKeyUUID.validate(userId, "User Id", notification);
+            Instant validExpiration = Expiration.create().getValue();
+            Boolean isRevoked = false;
 
             if (notification.hasErrors())
                 return null;
 
-            return new RefreshTokenModel(validId, validUserId, validToken, validExpiration, validIsRevoked);
+            return new RefreshTokenModel(validId, validUserId.get().getValue(), null, validExpiration, isRevoked);
     }
 
-    public static Boolean hasExpired(Instant date){
-        return Instant.now().isBefore(date);
+    public static boolean hasExpired(Instant date){
+        return !Instant.now().isBefore(date);
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public String getTokenHash() {
+        return tokenHash;
+    }
+
+    public Instant getExpirationDate() {
+        return expirationDate;
+    }
+
+    public Boolean getRevoked() {
+        return isRevoked;
+    }
+
+    @Override
+    public String toString() {
+        return "RefreshTokenModel{" +
+                "id=" + id +
+                ", userId=" + userId +
+                ", tokenHash='" + tokenHash + '\'' +
+                ", expirationDate=" + expirationDate +
+                ", isRevoked=" + isRevoked +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (object == null || getClass() != object.getClass()) return false;
+        RefreshTokenModel that = (RefreshTokenModel) object;
+        return Objects.equals(id, that.id) && Objects.equals(userId, that.userId)
+                && Objects.equals(tokenHash, that.tokenHash) && Objects.equals(expirationDate, that.expirationDate)
+                && Objects.equals(isRevoked, that.isRevoked);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, userId, tokenHash, expirationDate, isRevoked);
     }
 }

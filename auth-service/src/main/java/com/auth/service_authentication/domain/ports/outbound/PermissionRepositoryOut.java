@@ -7,8 +7,7 @@ import java.util.Optional;
 
 public interface PermissionRepositoryOut {
 
-    PermissionModel save(PermissionModel permission);
-    Optional<PermissionModel> findByName(String name);
-    List<PermissionModel> permissions();
+    PermissionModel save(PermissionModel permissionModel);
+    void update(Integer id, String name);
 
 }

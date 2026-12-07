@@ -1,23 +1,20 @@
 package com.auth.service_authentication.domain.model.valueObjects;
 
-import com.auth.service_authentication.domain.model.validation.Error;
-import com.auth.service_authentication.domain.model.validation.Notification;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import com.auth.service_authentication.domain.exceptions.BusinessLogicError;
+import com.auth.service_authentication.domain.exceptions.Notification;
 
+
+import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
-@Getter
-@ToString
-@EqualsAndHashCode
 public final class Password {
 
     private final String value;
-    private static final Integer MAX_LENGTH_PASSWORD = 255;
     private static final String PASSWORD = "Password";
-    private static final String REGEX_VALID_PASSWORD = "^(?=.*[0-9])(?=.*[_@-])[a-zA-Z0-9_@-]{8,}$";
+    // The password must have a maximum length of 8 characters and must contain at least one number (0-9) and one special
+    // character (_@-)
+    private static final String REGEX_VALID_PASSWORD = "^(?=.*[0-9])(?=.*[_@-])[a-zA-Z0-9_@-]{8}$";
 
     // Private construct
     private Password(String value){
@@ -29,22 +26,38 @@ public final class Password {
         return Pattern.matches(REGEX_VALID_PASSWORD, text);
     }
 
-    public static Password validate(String value, Notification notification){
+    public static Optional<Password> validate(String value, Notification notification){
         // Validate that the text is neither null nor empty
         if (value == null || value.trim().isEmpty()){
-            notification.addError(new Error(PASSWORD, PASSWORD + " field must be required"));
-            return null;
-        }
-        // Validate the maximum length
-        if (value.length() > MAX_LENGTH_PASSWORD){
-            notification.addError(new Error(PASSWORD, PASSWORD + " field excceds the allowed size"));
-            return null;
-
-            // Validate the password format
+            notification.addError(new BusinessLogicError(PASSWORD, PASSWORD + " field must be required"));
+            return Optional.empty();
         }else if (!isValidPassword(value)){
-            notification.addError(new Error(PASSWORD, PASSWORD + " field is invalid)"));
-            return null;
+            notification.addError(new BusinessLogicError(PASSWORD, PASSWORD + " field is invalid)"));
+            return Optional.empty();
         }
-        return new Password(value);
+        return Optional.of(new Password(value));
+    }
+
+    public String getValue(){
+        return this.value;
+    }
+
+    @Override
+    public String toString() {
+        return "Password{" +
+                "value='" + value + '\'' +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (object == null || getClass() != object.getClass()) return false;
+        Password password = (Password) object;
+        return Objects.equals(value, password.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(value);
     }
 }

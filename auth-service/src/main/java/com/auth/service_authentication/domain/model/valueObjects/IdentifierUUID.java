@@ -1,17 +1,9 @@
 package com.auth.service_authentication.domain.model.valueObjects;
 
-import com.auth.service_authentication.domain.model.validation.Error;
-import com.auth.service_authentication.domain.model.validation.Notification;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
 
+import java.util.Objects;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
-@Getter
-@ToString
-@EqualsAndHashCode
 public final class IdentifierUUID {
 
     private final UUID id;
@@ -27,4 +19,26 @@ public final class IdentifierUUID {
         return new IdentifierUUID(id);
     }
 
+    public UUID getId(){
+        return this.id;
+    }
+
+    @Override
+    public String toString() {
+        return "IdentifierUUID{" +
+                "id=" + id +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (object == null || getClass() != object.getClass()) return false;
+        IdentifierUUID that = (IdentifierUUID) object;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
 }
